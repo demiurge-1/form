@@ -188,7 +188,8 @@ def main():
 
 if __name__ == "__main__":
     try:
-        main()
+        while True:
+            main()
     except KeyboardInterrupt:
         print("\nGoodbye!")
     except Exception as e:
