@@ -1,1 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Application - Kylaz HQ</title>
+    <style>
+        :root {
+            --bg: #0d0d1a;
+            --card: rgba(20, 20, 30, 0.75);
+            --accent: #FF42A1;
+            --text: #fff;
+            --input-bg: rgba(0,0,0,0.5);
+            --border: rgba(255,255,255,0.1);
+            --danger: #ff5252;
+            --success: #00FF88;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: radial-gradient(circle at 10% 20%, #FF42A1 0%, transparent 40%),
+                        radial-gradient(circle at 90% 80%, #2979FF 0%, transparent 40%);
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .form-container {
+            background: var(--card);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        h1 { font-size: 26px; margin-bottom: 8px; font-weight: 700; letter-spacing: -0.5px; }
+        .subtitle { color: #a0a0b0; font-size: 14px; margin-bottom: 30px; }
+        .question { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #d0d0e0; text-transform: uppercase; letter-spacing: 0.5px; }
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus, textarea:focus { border-color: var(--accent); }
+        textarea { resize: vertical; min-height: 80px; }
+        button {
+            width: 100%;
+            padding: 16px;
+            background: var(--accent);
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.1s, filter 0.2s;
+            margin-top: 10px;
+        }
+        button:hover { filter: brightness(1.1); }
+        button:active { transform: scale(0.98); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        #status { text-align: center; margin-top: 15px; font-weight: 600; font-size: 14px; min-height: 20px; }
+    </style>
+</head>
+<body>
 
+    <div class="form-container">
+        <h1>Staff Application</h1>
+        <p class="subtitle">Apply for a moderator position in <b>Kylaz HQ</b>. Answer honestly.</p>
+
+        <form id="appForm">
+            <div class="question">
+                <label>Discord Username</label>
+                <input type="text" name="username" required placeholder="e.g. supreme">
+            </div>
+            <div class="question">
+                <label>Discord User ID</label>
+                <input type="text" name="user_id" required placeholder="Right-click profile -> Copy ID">
+            </div>
+            <div class="question">
+                <label>Age</label>
+                <input type="text" name="age" required placeholder="e.g. 18">
+            </div>
+            <div class="question">
+                <label>Timezone</label>
+                <input type="text" name="timezone" required placeholder="e.g. EST, GMT">
+            </div>
+            <div class="question">
+                <label>Why do you want to be a moderator?</label>
+                <textarea name="why_mod" required></textarea>
+            </div>
+            <div class="question">
+                <label>Previous Moderation Experience (Servers)</label>
+                <input type="text" name="experience" placeholder="e.g. Server A, Server B (or leave blank)">
+            </div>
+            <div class="question">
+                <label>Hours per day you can dedicate</label>
+                <input type="text" name="hours" required placeholder="e.g. 4 hours">
+            </div>
+            <div class="question">
+                <label>Two users are arguing in general chat. What do you do?</label>
+                <textarea name="scenario_argue" required></textarea>
+            </div>
+            <div class="question">
+                <label>A user is spamming a scam link. What is your first action?</label>
+                <textarea name="scenario_scam" required></textarea>
+            </div>
+
+            <button type="submit" id="submitBtn">Submit Application</button>
+            <div id="status"></div>
+        </form>
+    </div>
+
+    <script>
+        //  IMPORTANT: Put your RAILWAY backend URL here (NOT the Discord webhook)
+        // Example: "https://your-app-name.up.railway.app/submit"
+        const BACKEND_URL = "https://YOUR-RAILWAY-APP.up.railway.app/submit";
+
+        document.getElementById('appForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const statusDiv = document.getElementById('status');
+            
+            btn.disabled = true;
+            btn.textContent = "Submitting...";
+            statusDiv.textContent = "";
+            statusDiv.style.color = "#fff";
+
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch(BACKEND_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok && result.status === 'success') {
+                    statusDiv.textContent = " Application submitted! Staff will review it soon.";
+                    statusDiv.style.color = "var(--success)";
+                    e.target.reset();
+                } else {
+                    statusDiv.textContent = "❌ " + (result.message || "Submission failed.");
+                    statusDiv.style.color = "var(--danger)";
+                }
+            } catch (err) {
+                statusDiv.textContent = "Network error. Please try again.";
+                statusDiv.style.color = "var(--danger)";
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Submit Application";
+            }
+        });
+    </script>
+</body>
+</html>
