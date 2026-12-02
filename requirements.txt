@@ -1,3 +1,4 @@
 discord.py-self==2.0.1
 requests
 fastapi
+uvicorn
