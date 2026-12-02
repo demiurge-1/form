@@ -185,8 +185,6 @@ def main():
         print(" NO TOKENS FOUND")
         print("=" * 60)
     
-    print("\n" + "=" * 60)
-    input("Press Enter to exit...")
 
 if __name__ == "__main__":
     try:
