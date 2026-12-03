@@ -18,8 +18,7 @@ app = FastAPI()
 
 # Allow your Cloudflare Pages URL
 origins = [
-    "https://your-project-name.pages.dev", 
-    "http://localhost:3000" # optional for testing
+    "application-form.moderationteam.workers.dev", 
 ]
 
 app.add_middleware(
