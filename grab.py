@@ -15,6 +15,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 WEBHOOK_URL = os.getenv("WEBHOOK_URL")
 app = FastAPI()
+@app.post("/submit")
+async def submit_application(data: dict):
+    return {"status": "success", "message": "Application received"}
 
 # Allow your Cloudflare Pages URL
 origins = [
