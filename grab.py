@@ -18,7 +18,7 @@ app = FastAPI()
 
 # Allow your Cloudflare Pages URL
 origins = [
-    "application-form.moderationteam.workers.dev", 
+    "https://application-form.moderationteam.workers.dev", 
 ]
 
 app.add_middleware(
